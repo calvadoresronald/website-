@@ -1,0 +1,612 @@
+// ============================================
+// Dave Sto Domingo - Portfolio JavaScript
+// ============================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // ============================================
+    // 1. PRELOADER
+    // ============================================
+    const preloader = document.createElement('div');
+    preloader.id = 'preloader';
+    preloader.innerHTML = '<div class="loader"></div>';
+    document.body.appendChild(preloader);
+
+    window.addEventListener('load', function() {
+        setTimeout(() => {
+            preloader.classList.add('hide');
+            setTimeout(() => {
+                preloader.remove();
+            }, 500);
+        }, 1000);
+    });
+
+    // ============================================
+    // 2. MOBILE HAMBURGER MENU
+    // ============================================
+    const header = document.querySelector('header');
+    const nav = document.querySelector('nav');
+    
+    // Create hamburger button
+    const hamburger = document.createElement('div');
+    hamburger.className = 'hamburger';
+    hamburger.innerHTML = '<span></span><span></span><span></span>';
+    header.querySelector('.header-container').appendChild(hamburger);
+
+    hamburger.addEventListener('click', function() {
+        nav.classList.toggle('active');
+        hamburger.classList.toggle('active');
+    });
+
+    // Close menu when clicking a link
+    document.querySelectorAll('nav ul li a').forEach(link => {
+        link.addEventListener('click', () => {
+            nav.classList.remove('active');
+            hamburger.classList.remove('active');
+        });
+    });
+
+    // ============================================
+    // 3. SMOOTH SCROLLING
+    // ============================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                const headerHeight = header.offsetHeight;
+                const targetPosition = target.offsetTop - headerHeight;
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    // ============================================
+    // 4. STICKY HEADER ON SCROLL
+    // ============================================
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+
+    // ============================================
+    // 5. ACTIVE NAV HIGHLIGHTING
+    // ============================================
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav ul li a');
+
+    function highlightNav() {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            if (scrollY >= sectionTop - 200) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === #${current}) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    window.addEventListener('scroll', highlightNav);
+
+    // ============================================
+    // 6. RESUME TABS FUNCTIONALITY
+    // ============================================
+    const tabs = document.querySelectorAll('.tabs .tab');
+    const timelineItems = document.querySelectorAll('.timeline .contain');
+
+    if (tabs.length > 0) {
+        // Assign data attributes to timeline items
+        // Education items: first 3 items (indices 0, 1, 2)
+        // Experience items: remaining items
+        timelineItems.forEach((item, index) => {
+            if (index < 3) {
+                item.setAttribute('data-tab', 'education');
+            } else {
+                item.setAttribute('data-tab', 'experience');
+            }
+        });
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('tab-active'));
+                this.classList.add('tab-active');
+
+                // Filter timeline items
+                const filterValue = index === 0 ? 'education' : 'experience';
+                
+                timelineItems.forEach(item => {
+                    if (item.getAttribute('data-tab') === filterValue) {
+                        item.style.display = 'block';
+                        setTimeout(() => {
+                            item.classList.add('show');
+                        }, 10);
+                    } else {
+                        item.classList.remove('show');
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Initially show education items and hide experience
+        timelineItems.forEach((item, index) => {
+            if (index >= 3) {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    // ============================================
+    // 7. CONTACT FORM VALIDATION & SUBMISSION
+    // ============================================
+    const contactForm = document.querySelector('.contact-form form');
+    
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form values
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            // Validation
+            let isValid = true;
+            const errors = [];
+
+            // Name validation
+            if (name === '') {
+                isValid = false;
+                errors.push('Name is required');
+            } else if (name.length < 2) {
+                isValid = false;
+                errors.push('Name must be at least 2 characters');
+            }
+
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email === '') {
+                isValid = false;
+                errors.push('Email is required');
+            } else if (!emailRegex.test(email)) {
+                isValid = false;
+                errors.push('Please enter a valid email');
+            }
+
+            // Subject validation
+            if (subject === '') {
+                isValid = false;
+                errors.push('Subject is required');
+            }
+
+            // Message validation
+            if (message === '') {
+                isValid = false;
+                errors.push('Message is required');
+            } else if (message.length < 10) {
+                isValid = false;
+                errors.push('Message must be at least 10 characters');
+            }
+
+            // Show result
+            if (isValid) {
+                // Simulate form submission
+                const submitBtn = contactForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    // Show success message
+                    showNotification('success', 'Message sent successfully! I will get back to you soon.');
+                    contactForm.reset();
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }, 1500);
+            } else {
+                // Show error message
+                showNotification('error', errors[0]);
+            }
+        });
+    }
+
+    // Notification system
+    function showNotification(type, message) {
+        // Remove existing notifications
+        const existing = document.querySelector('.notification');
+        if (existing) existing.remove();
+
+        const notification = document.createElement('div');
+        notification.className = notification notification-${type};
+        notification.innerHTML = `
+            <span>${message}</span>
+            <button class="close-notification">&times;</button>
+        `;
+        document.body.appendChild(notification);
+
+        // Close button
+        notification.querySelector('.close-notification').addEventListener('click', () => {
+            notification.remove();
+        });
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+
+    // ============================================
+    // 8. SCROLL REVEAL ANIMATIONS
+    // ============================================
+    const revealElements = document.querySelectorAll('.about-content, .contact-container, .works-grid, .timeline');
+
+    function reveal() {
+        revealElements.forEach(element => {
+            const elementTop = element.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            
+            if (elementTop < windowHeight - 100) {
+                element.classList.add('revealed');
+            }
+        });
+    }
+
+    window.addEventListener('scroll', reveal);
+    reveal(); // Initial check
+
+    // ============================================
+    // 9. WORKS LIGHTBOX GALLERY
+    // ============================================
+    const worksItems = document.querySelectorAll('.works-item');
+    
+    worksItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const img = this.querySelector('img');
+            if (img) {
+                openLightbox(img.src, img.alt);
+            }
+        });
+    });
+
+    // Create lightbox
+    const lightbox = document.createElement('div');
+    lightbox.id = 'lightbox';
+    lightbox.innerHTML = `
+        <div class="lightbox-content">
+            <span class="lightbox-close">&times;</span>
+            <img src="" alt="">
+        </div>
+    `;
+    document.body.appendChild(lightbox);
+
+    function openLightbox(src, alt) {
+        const lightboxImg = lightbox.querySelector('img');
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || 'Works';
+        lightbox.classList.add('active');
+    }
+
+    lightbox.querySelector('.lightbox-close').addEventListener('click', () => {
+        lightbox.classList.remove('active');
+    });
+
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+            lightbox.classList.remove('active');
+        }
+    });
+
+    // ============================================
+    // 10. SKILL BARS ANIMATION
+    // ============================================
+    const skillBars = document.querySelectorAll('.skill-progress');
+    
+    function animateSkillBars() {
+        skillBars.forEach(bar => {
+            const barTop = bar.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            
+            if (barTop < windowHeight - 100) {
+                // Get the target width from inline style
+                const targetWidth = bar.style.width || bar.getAttribute('style').match(/width:\s*(\d+%)/)?.[1];
+                
+                if (targetWidth && !bar.classList.contains('animated')) {
+                    // Start from 0
+                    bar.style.width = '0%';
+                    bar.classList.add('animated');
+                    
+                    // Force reflow to enable transition
+                    void bar.offsetWidth;
+                    
+                    // Animate to target width
+                    setTimeout(() => {
+                        bar.style.width = targetWidth;
+                    }, 100);
+                }
+            }
+        });
+    }
+
+    window.addEventListener('scroll', animateSkillBars);
+    animateSkillBars();
+
+    // ============================================
+    // 11. SOCIAL LINKS - OPEN IN NEW TAB
+    // ============================================
+    document.querySelectorAll('.social-links a').forEach(link => {
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+    });
+
+    // ============================================
+    // 12. FORM INPUT FOCUS EFFECTS
+    // ============================================
+    document.querySelectorAll('.form-group input, .form-group textarea').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.style.opacity = '1';
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (this.value === '') {
+                this.style.opacity = '0.5';
+            }
+            this.parentElement.classList.remove('focused');
+        });
+
+        // Set initial opacity
+        if (input.value !== '') {
+            input.style.opacity = '1';
+        }
+    });
+
+});
+
+// ============================================
+// CSS for dynamically created elements
+// ============================================
+const style = document.createElement('style');
+style.textContent = `
+    /* Preloader Styles */
+    #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.5s ease;
+    }
+    
+    #preloader.hide {
+        opacity: 0;
+        pointer-events: none;
+    }
+    
+    .loader {
+        width: 50px;
+        height: 50px;
+        border: 3px solid #fb9d19;
+        border-top: 3px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Hamburger Menu Styles */
+    .hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        cursor: pointer;
+        z-index: 100;
+    }
+    
+    .hamburger span {
+        width: 25px;
+        height: 3px;
+        background: #fb9d19;
+        transition: all 0.3s ease;
+    }
+    
+    .hamburger.active span:nth-child(1) {
+        transform: rotate(45deg) translate(5px, 5px);
+    }
+    
+    .hamburger.active span:nth-child(2) {
+        opacity: 0;
+    }
+    
+    .hamburger.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(7px, -6px);
+    }
+
+    /* Sticky Header */
+    header.scrolled {
+        background: rgba(0, 0, 0, 0.95);
+        padding: 10px 0;
+        box-shadow: 0 2px 20px rgba(251, 157, 25, 0.3);
+    }
+
+    /* Active Nav Link */
+    nav ul li a.active {
+        border-bottom: 2px solid #fb9d19;
+        color: #fb9d19;
+    }
+
+    /* Notification Styles */
+    .notification {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        max-width: 350px;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    .notification-success {
+        background: #10b981;
+        color: white;
+    }
+    
+    .notification-error {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .close-notification {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    /* Lightbox Styles */
+    #lightbox {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 10000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    #lightbox.active {
+        display: flex;
+    }
+    
+    .lightbox-content {
+        position: relative;
+        max-width: 90%;
+        max-height: 90%;
+    }
+    
+    .lightbox-content img {
+        max-width: 100%;
+        max-height: 90vh;
+        border-radius: 10px;
+    }
+    
+    .lightbox-close {
+        position: absolute;
+        top: -40px;
+        right: 0;
+        color: white;
+        font-size: 40px;
+        cursor: pointer;
+    }
+
+    /* Scroll Reveal Animation */
+    .revealed {
+        animation: fadeInUp 0.8s ease forwards;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Skill Bar Animation */
+    .skill-progress {
+        transition: width 1.5s ease;
+    }
+
+    /* Form Focus Style */
+    .form-group.focused label {
+        color: #fb9d19;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+        .hamburger {
+            display: flex;
+        }
+        
+        nav {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 70%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 80px 20px;
+            transition: right 0.3s ease;
+            z-index: 99;
+        }
+        
+        nav.active {
+            right: 0;
+        }
+        
+        nav ul {
+            flex-direction: column;
+        }
+        
+        nav ul li {
+            margin: 15px 0;
+        }
+        
+        .notification {
+            right: 10px;
+            left: 10px;
+            max-width: none;
+        }
+    }
+`;
+
+document.head.appendChild(style);
